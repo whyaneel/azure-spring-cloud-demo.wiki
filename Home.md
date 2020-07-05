@@ -155,9 +155,9 @@ az spring-cloud app logs --name azsc-user-directory-service --resource-group "$R
 ```
 
 # Build & Deploy Gateway 
+* ### Build Gateway (with **cloud** profile)
 _In addition to Spring Cloud Dependencies and Azure Spring Cloud Client dependency, add Gateway from Spring Cloud as below_
 
-* ### Build Gateway (with **cloud** profile)
 **Gradle**
 ```
 implementation("org.springframework.cloud:spring-cloud-starter-gateway")
@@ -169,6 +169,12 @@ implementation("org.springframework.cloud:spring-cloud-starter-gateway")
 	<artifactId>spring-cloud-starter-gateway</artifactId>
 </dependency>
 ```
+
+Also, make sure below the property is added to **_application.properties_**, this is to configure Spring Cloud Gateway to use the Spring Cloud Service Registry to discover the available microservices
+```
+spring.cloud.gateway.discovery.locator.enabled=true
+```
+
 * ### Deploy Gateway to Azure Spring Cloud
 ```
 az spring-cloud app deploy -n azsc-gateway --jar-path target/azsc-gateway-0.0.1-SNAPSHOT.jar
