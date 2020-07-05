@@ -1,0 +1,215 @@
+# Why Spring Cloud?
+
+# Why Azure Spring Cloud?
+
+# Demo Architecture
+
+# Prerequisites
+> * [Azure Subscription](https://azure.microsoft.com/en-in/free/)
+> * [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli)
+> * Java 8 or Kotlin 8 
+> * IDE (IntelliJ preferred)
+> * Maven or Gradle
+> * [Github PAT](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token) 
+
+# Azure Resources Creation (One Time Setup)
+```
+SUBSCRIPTION_ID=389254e7-9452-4b72-9d31-751b58ea74c8
+RESOURCE_GROUP_NAME=azsc-from-paloit-group
+SPRING_CLOUD_NAME=azsc-from-paloit
+REGION_NAME=eastus
+
+# Set Account Subscription
+az account set --subscription "$SUBSCRIPTION_ID"
+```
+* ### Azure Resource Group
+```
+az group create -g "$RESOURCE_GROUP_NAME" -l "$REGION_NAME"
+```
+* ### Azure Spring Cloud Instance
+```
+az spring-cloud create -g "$RESOURCE_GROUP_NAME" -n "$SPRING_CLOUD_NAME"
+```
+* ### Azure Spring Cloud Config Server
+Use Azure Web Portal to map Github repo [azsc-config-server](https://github.com/whyaneel/azsc-config-server) to the config server
+
+# Azure Resource Creation (As Per Microservices)
+* ### Azure Cache for Redis
+[WIP]
+* ### Azure Database for PostgreSQL Server
+```
+AZ_POSTGRES_SERVER=azsc-postgres-server
+AZ_LOCAL_IP_ADDRESS=183.83.240.53
+AZ_POSTGRESQL_ADMIN_USER=postgres
+AZ_POSTGRESQL_ADMIN_PASSWORD=Im4mPalo#
+AZ_DATABASE_NAME=azsc-demo
+
+# Create Postgres Server (Basic, Gen 5, Core 1)
+az postgres server create \
+    --resource-group $RESOURCE_GROUP_NAME \
+    --name $AZ_POSTGRES_SERVER \
+    --location $REGION_NAME \
+    --sku-name B_Gen5_1 \
+    --storage-size 5120 \
+    --admin-user $AZ_POSTGRESQL_ADMIN_USER \
+    --admin-password $AZ_POSTGRESQL_ADMIN_PASSWORD \
+    | jq
+
+# Create Firewall Rule to connect from Local Machine
+az postgres server firewall-rule create \
+    --resource-group $RESOURCE_GROUP_NAME \
+    --name $AZ_POSTGRES_SERVER-database-allow-local-ip \
+    --server $AZ_POSTGRES_SERVER \
+    --start-ip-address $AZ_LOCAL_IP_ADDRESS \
+    --end-ip-address $AZ_LOCAL_IP_ADDRESS \
+    | jq
+
+# Create A Database in Postgres Server
+az postgres db create \
+    --resource-group $RESOURCE_GROUP_NAME \
+    --name $AZ_DATABASE_NAME \
+    --server-name $AZ_POSTGRES_SERVER \
+    | jq
+```
+* ### Azure App Service - User Directory Service
+```
+az spring-cloud app create -n azsc-user-directory-service
+```
+* ### Azure App Service - Search Directory Service
+_[WIP] Search To Happen Against Cache_
+```
+az spring-cloud app create -n azsc-search-directory-service
+```
+* ### Azure App Service - Gateway
+```
+az spring-cloud app create -n azsc-gateway --is-public true
+```
+
+
+# Develop Spring Boot Application (without Spring Cloud)
+_e.g. for azsc-user-directory-service_
+
+**Gradle**
+```
+https://start.spring.io/#!type=gradle-project&language=java&platformVersion=2.3.1.RELEASE&packaging=jar&jvmVersion=1.8&groupId=com.prototype&artifactId=azsc-user-directory-service&name=azsc-user-directory-service&description=&packageName=com.prototype.userdirectory&dependencies=web,postgresql,data-jpa
+```
+**Maven**
+```
+https://start.spring.io/#!type=maven-project&language=java&platformVersion=2.3.1.RELEASE&packaging=jar&jvmVersion=1.8&groupId=com.prototype&artifactId=azsc-user-directory-service&name=azsc-user-directory-service&description=&packageName=com.prototype.userdirectory&dependencies=web,postgresql,data-jpa
+```
+
+# Build Microservices (_with Spring Cloud Dependencies and Azure Spring Cloud Client dependency_)
+* ### Spring Cloud Dependencies
+**Gradle**
+```
+implementation("org.springframework.cloud:spring-cloud-starter-config")
+implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
+```
+**Maven**
+```
+<dependency>
+	<groupId>org.springframework.cloud</groupId>
+	<artifactId>spring-cloud-starter-config</artifactId>
+</dependency>
+<dependency>
+	<groupId>org.springframework.cloud</groupId>
+	<artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+</dependency>
+```
+* ### Conditional Dependency (with **cloud** profile)
+_This to connect your microservice seamlessly, securely with fully managed **Spring Cloud Discovery Server** and **Spring Cloud Config Server**._
+
+**Gradle**
+[WIP Syntax]
+```
+implementation("com.microsoft.azure:spring-cloud-starter-azure-spring-cloud-client:2.2.0")
+```
+**Maven**
+```
+<profiles>
+	<profile>
+		<id>cloud</id>
+		<dependencies>
+			<dependency>
+				<groupId>com.microsoft.azure</groupId>
+				<artifactId>spring-cloud-starter-azure-spring-cloud-client</artifactId>
+				<version>2.2.0</version>
+			</dependency>
+		</dependencies>
+	</profile>
+</profiles>
+```
+
+# Deploy Microservices to Azure Spring Cloud (--verbose)
+* ### Deploy to Azure Spring Cloud
+```
+az spring-cloud app deploy -n azsc-user-directory-service --jar-path azsc-user-directory-service/target/azsc-user-directory-service-0.0.1-SNAPSHOT.jar
+az spring-cloud app deploy -n azsc-search-directory-service --jar-path azsc-search-directory-service/target/azsc-search-directory-service-0.0.1-SNAPSHOT.jar
+```
+
+* ### Test Microservices with Private URLs
+
+
+
+* ### Watch Logs
+```
+az spring-cloud app logs --name azsc-user-directory-service --resource-group "$RESOURCE_GROUP_NAME" --service "$SPRING_CLOUD_NAME" -f
+```
+
+# Build & Deploy Gateway 
+_In addition to Spring Cloud Dependencies and Azure Spring Cloud Client dependency, add Gateway from Spring Cloud as below_
+
+* ### Build Gateway (with **cloud** profile)
+**Gradle**
+```
+implementation("org.springframework.cloud:spring-cloud-starter-gateway")
+```
+**Maven**
+```
+<dependency>
+	<groupId>org.springframework.cloud</groupId>
+	<artifactId>spring-cloud-starter-gateway</artifactId>
+</dependency>
+```
+* ### Deploy Gateway to Azure Spring Cloud
+```
+az spring-cloud app deploy -n azsc-gateway --jar-path target/azsc-gateway-0.0.1-SNAPSHOT.jar
+```
+
+* ### Test Microservices with Public (Gateway) URLs
+
+
+
+# Distributed Tracing
+_Add Zipkin Dependency to All Microservices including Gateway and Redeploy_
+
+**Gradle**
+```
+implementation("org.springframework.cloud:spring-cloud-starter-zipkin")
+```
+**Maven**
+```
+<dependency>
+	<groupId>org.springframework.cloud</groupId>
+	<artifactId>spring-cloud-starter-zipkin</artifactId>
+</dependency>
+```
+
+# Azure Web Portal
+* Distributed Tracing
+* Scaling 
+
+# Cleanup Resources
+```
+az group delete --name $RESOURCE_GROUP_NAME --yes
+```
+
+# Code
+https://github.com/whyaneel?tab=repositories&q=azsc
+
+# Inspiration
+https://azure.microsoft.com/en-in/blog/introducing-azure-spring-cloud-fully-managed-service-for-spring-boot-microservices/
+
+# About Me
+* > https://github.com/whyaneel
+* > https://www.linkedin.com/in/g-anil/
