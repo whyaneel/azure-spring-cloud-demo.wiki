@@ -1,16 +1,14 @@
-# Why Spring Cloud?
-
-# Why Azure Spring Cloud?
-
 # Demo Architecture
 
-# Prerequisites
-> * [Azure Subscription](https://azure.microsoft.com/en-in/free/)
-> * [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli)
-> * Java 8 or Kotlin 8 
-> * IDE (IntelliJ preferred)
-> * Maven or Gradle
-> * [Github PAT](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token) 
+# Key Takeaways
+> * Resource Group
+> * Azure Spring Cloud
+> * App Services
+> * Azure Database for PostgreSQL Server
+> * Azure Cache for Redis [WIP]
+> * Distributed Tracing
+> * Scaling
+
 
 # Azure Resources Creation (One Time Setup)
 ```
@@ -208,7 +206,8 @@ az group delete --name $RESOURCE_GROUP_NAME --yes
 https://github.com/whyaneel?tab=repositories&q=azsc
 
 # Inspiration
-https://azure.microsoft.com/en-in/blog/introducing-azure-spring-cloud-fully-managed-service-for-spring-boot-microservices/
+* > https://azure.microsoft.com/en-in/blog/introducing-azure-spring-cloud-fully-managed-service-for-spring-boot-microservices/
+* > https://docs.microsoft.com/en-us/azure/developer/java/spring-framework/
 
 # About Me
 * > https://github.com/whyaneel
