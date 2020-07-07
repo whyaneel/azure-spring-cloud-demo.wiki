@@ -1,5 +1,6 @@
 - Demo Architecture Diagram & Explain About User Directory, Search Directory
 - Test Config Server with application-specific config
+- Gradle profile fix
 - Azure Cache for Redis (Postgres Read Replica)
 - Test MS with Private and Public URLs
 - Scaling
