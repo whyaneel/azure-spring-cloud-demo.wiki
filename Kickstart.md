@@ -14,3 +14,18 @@
 
 ####  Why Azure Spring Cloud?
 Azure Spring Cloud abstracts away the complexity of infrastructure management and Spring Cloud middleware management, so you can focus on building your business logic and let Azure take care of dynamic scaling, security patches, compliance standards, and high availability.
+
+# Versions 
+### (at the time of writing)
+#### Maven, Gradle dependencies version
+Spring Boot version | Spring Cloud version | Azure Spring Cloud version
+----|------|----
+2.2 | Hoxton.SR3  | 2.2
+
+#### Azure CLI
+```
+az --version
+```
+azure-cli | spring-cloud
+----|----
+2.4.0 | 0.2.2                     
