@@ -9,11 +9,12 @@
 > * Azure Cache for Redis [WIP]
 > * Distributed Tracing
 > * Scaling
+> * Azure Key Vault
 
 
 # Azure Resources Creation (One Time Setup)
 ```
-SUBSCRIPTION_ID=389254e7-9452-4b72-9d31-751b58ea74c8
+SUBSCRIPTION_ID=<YOUR_SUBSCRIPTION_GUID>
 RESOURCE_GROUP_NAME=azsc-from-paloit-group
 SPRING_CLOUD_NAME=azsc-from-paloit
 REGION_NAME=eastus
@@ -34,14 +35,17 @@ Use Azure Web Portal to map Github repo [azsc-config-server](https://github.com/
 
 # Azure Resource Creation (As Per Microservices)
 * ### Azure Cache for Redis
-[WIP]
+
+
 * ### Azure Database for PostgreSQL Server
 ```
 AZ_POSTGRES_SERVER=azsc-postgres-server
-AZ_LOCAL_IP_ADDRESS=183.83.240.53
 AZ_POSTGRESQL_ADMIN_USER=postgres
 AZ_POSTGRESQL_ADMIN_PASSWORD=Im4mPalo#
 AZ_DATABASE_NAME=azsc-demo
+
+# (Optional) http://whatismyip.akamai.com/
+AZ_LOCAL_IP_ADDRESS=183.83.240.53
 
 # Create Postgres Server (Basic, Gen 5, Core 1)
 az postgres server create \
@@ -54,7 +58,7 @@ az postgres server create \
     --admin-password $AZ_POSTGRESQL_ADMIN_PASSWORD \
     | jq
 
-# Create Firewall Rule to connect from Local Machine
+# (Optional) Create Firewall Rule to connect from Local Machine
 az postgres server firewall-rule create \
     --resource-group $RESOURCE_GROUP_NAME \
     --name $AZ_POSTGRES_SERVER-database-allow-local-ip \
@@ -142,9 +146,12 @@ implementation("com.microsoft.azure:spring-cloud-starter-azure-spring-cloud-clie
 # Deploy Microservices to Azure Spring Cloud (--verbose)
 * ### Deploy to Azure Spring Cloud
 ```
-az spring-cloud app deploy -n azsc-user-directory-service --jar-path azsc-user-directory-service/target/azsc-user-directory-service-0.0.1-SNAPSHOT.jar
-az spring-cloud app deploy -n azsc-search-directory-service --jar-path azsc-search-directory-service/target/azsc-search-directory-service-0.0.1-SNAPSHOT.jar
+az spring-cloud app deploy -n azsc-user-directory-service --jar-path <PATH_TO_JAR_FOLDER>/azsc-user-directory-service-0.0.1-SNAPSHOT.jar
+az spring-cloud app deploy -n azsc-search-directory-service --jar-path <PATH_TO_JAR_FOLDER>/azsc-search-directory-service-0.0.1-SNAPSHOT.jar
 ```
+> * **<PATH_TO_JAR_FOLDER>**
+> * **Maven** your-service/target
+> * **Gradle** your-service/build/libs
 
 * ### Test Microservices with Private URLs
 
@@ -178,7 +185,7 @@ spring.cloud.gateway.discovery.locator.enabled=true
 
 * ### Deploy Gateway to Azure Spring Cloud
 ```
-az spring-cloud app deploy -n azsc-gateway --jar-path target/azsc-gateway-0.0.1-SNAPSHOT.jar
+az spring-cloud app deploy -n azsc-gateway --jar-path <PATH_TO_JAR_FOLDER>/azsc-gateway-0.0.1-SNAPSHOT.jar
 ```
 
 * ### Test Microservices with Public (Gateway) URLs
@@ -200,9 +207,18 @@ implementation("org.springframework.cloud:spring-cloud-starter-zipkin")
 </dependency>
 ```
 
-# Azure Web Portal
-* Distributed Tracing
-* Scaling 
+# Scaling 
+```
+az spring-cloud app scale -n <YOUR_APP> -s $SPRING_CLOUD_NAME -g $RESOURCE_GROUP_NAME --cpu 2 --memory 4
+
+az spring-cloud app scale -n <YOUR_APP> -s $SPRING_CLOUD_NAME -g $RESOURCE_GROUP_NAME -d green-deployment --instance-count 2
+```
+> * **<YOUR_APP>**
+> * azsc-user-directory-service
+> * azsc-user-search-service
+
+# Azure Key Vault [WIP]
+
 
 # Cleanup Resources
 ```
@@ -217,5 +233,6 @@ https://github.com/whyaneel?tab=repositories&q=azsc
 * > https://docs.microsoft.com/en-us/azure/developer/java/spring-framework/
 
 # About Me
+* > Senior Consultant @ PALO IT, Singapore
 * > https://github.com/whyaneel
 * > https://www.linkedin.com/in/g-anil/
