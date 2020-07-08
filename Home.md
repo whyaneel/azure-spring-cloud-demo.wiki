@@ -33,6 +33,8 @@ az spring-cloud create -g "$RESOURCE_GROUP_NAME" -n "$SPRING_CLOUD_NAME"
 * ### Azure Spring Cloud Config Server
 Use Azure Web Portal to map Github repo [azsc-config-server](https://github.com/whyaneel/azsc-config-server) to the config server
 
+For Simplicity, I've generated [config-server-import.yml](https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/config-server-import.yml) file where we'll mention SpringCloudConfigServerGit-Uri, username, and password (**Github PAT**) and import this in Azure Web Portal under _Spring Cloud > Config Server_
+
 # Azure Resource Creation (As Per Microservices)
 * ### Azure Cache for Redis
 
@@ -123,7 +125,7 @@ implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-cl
 _This to connect your microservice seamlessly, securely with fully managed **Spring Cloud Discovery Server** and **Spring Cloud Config Server**._
 
 **Gradle**
-[WIP Syntax]
+[WIP Profile Syntax]
 ```
 implementation("com.microsoft.azure:spring-cloud-starter-azure-spring-cloud-client:2.2.0")
 ```
@@ -154,7 +156,8 @@ az spring-cloud app deploy -n azsc-search-directory-service --jar-path <PATH_TO_
 > * **Gradle** your-service/build/libs
 
 * ### Test Microservices with Private URLs
-
+> * You'll be able to find the Test URL from _Azure Spring Cloud > Your App_
+> * https://primary:HASH@azsc-from-paloit.test.azuremicroservices.io/azsc-user-directory-service/default/api/users
 
 
 * ### Watch Logs
@@ -189,6 +192,11 @@ az spring-cloud app deploy -n azsc-gateway --jar-path <PATH_TO_JAR_FOLDER>/azsc-
 ```
 
 * ### Test Microservices with Public (Gateway) URLs
+> * You'll be able to find the Test URL from _Azure Spring Cloud > Your App_
+> * [**Private**] https://primary:HASH@azsc-from-paloit.test.azuremicroservices.io/azsc-gateway/default/api/users
+> * [**Public**] https://azsc-from-paloit-azsc-gateway.azuremicroservices.io/AZSC-USER-DIRECTORY-SERVICE/search.html
+> * [**Public**] https://azsc-from-paloit-azsc-gateway.azuremicroservices.io/AZSC-USER-DIRECTORY-SERVICE/api/users
+> * [**Public**] https://azsc-from-paloit-azsc-gateway.azuremicroservices.io/AZSC-SEARCH-DIRECTORY-SERVICE/api/status
 
 
 
@@ -218,6 +226,8 @@ az spring-cloud app scale -n <YOUR_APP> -s $SPRING_CLOUD_NAME -g $RESOURCE_GROUP
 > * azsc-user-search-service
 
 # Azure Key Vault [WIP]
+
+For now, we can make **azsc-config-server** repository as Private repository
 
 
 # Cleanup Resources
