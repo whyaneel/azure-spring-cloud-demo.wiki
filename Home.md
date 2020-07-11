@@ -158,6 +158,7 @@ az spring-cloud app deploy -n azsc-search-directory-service --jar-path <PATH_TO_
 * ### Test Microservices with Private URLs
 > * You'll be able to find the Test URL from _Azure Spring Cloud > Your App_
 > * https://primary:HASH@azsc-from-paloit.test.azuremicroservices.io/azsc-user-directory-service/default/api/users
+> * https://primary:HASH@azsc-from-paloit.test.azuremicroservices.io/azsc-search-directory-service/default/api/status
 
 
 * ### Watch Logs
@@ -185,6 +186,7 @@ Also, make sure below the property is added to **_application.properties_**, thi
 ```
 spring.cloud.gateway.discovery.locator.enabled=true
 ```
+Additionally, if you want custom routings can be added to [azsc-gateway.yml](https://raw.githubusercontent.com/whyaneel/azsc-config-server/master/azsc-gateway.yml) and reference here [spring-cloud-gateway](https://cloud.spring.io/spring-cloud-gateway/reference/html/)
 
 * ### Deploy Gateway to Azure Spring Cloud
 ```
@@ -193,10 +195,11 @@ az spring-cloud app deploy -n azsc-gateway --jar-path <PATH_TO_JAR_FOLDER>/azsc-
 
 * ### Test Microservices with Public (Gateway) URLs
 > * You'll be able to find the Test URL from _Azure Spring Cloud > Your App_
-> * [**Private**] https://primary:HASH@azsc-from-paloit.test.azuremicroservices.io/azsc-gateway/default/api/users
-> * [**Public**] https://azsc-from-paloit-azsc-gateway.azuremicroservices.io/AZSC-USER-DIRECTORY-SERVICE/search.html
 > * [**Public**] https://azsc-from-paloit-azsc-gateway.azuremicroservices.io/AZSC-USER-DIRECTORY-SERVICE/api/users
 > * [**Public**] https://azsc-from-paloit-azsc-gateway.azuremicroservices.io/AZSC-SEARCH-DIRECTORY-SERVICE/api/status
+
+> * [**Custom+Public**] https://azsc-from-paloit-azsc-gateway.azuremicroservices.io/admin/api/users
+> * [**Custom+Public**] https://azsc-from-paloit-azsc-gateway.azuremicroservices.io/search/api/status
 
 
 
@@ -216,10 +219,12 @@ implementation("org.springframework.cloud:spring-cloud-starter-zipkin")
 ```
 
 # Scaling 
+If we don't mention the deployment name (-d DDDDD), default is production.
+
 ```
 az spring-cloud app scale -n <YOUR_APP> -s $SPRING_CLOUD_NAME -g $RESOURCE_GROUP_NAME --cpu 2 --memory 4
 
-az spring-cloud app scale -n <YOUR_APP> -s $SPRING_CLOUD_NAME -g $RESOURCE_GROUP_NAME -d green-deployment --instance-count 2
+az spring-cloud app scale -n <YOUR_APP> -s $SPRING_CLOUD_NAME -g $RESOURCE_GROUP_NAME --instance-count 2
 ```
 > * **<YOUR_APP>**
 > * azsc-user-directory-service
