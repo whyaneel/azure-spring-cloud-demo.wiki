@@ -1,5 +1,5 @@
 # Demo Architecture
-<img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/AzureSpringCloudDemoArchitecture__v1.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/AzureSpringCloudDemoArchitecture__v1.png" width="80%" />
+<img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/AzureSpringCloudDemoArchitecture.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/AzureSpringCloudDemoArchitecture.png" width="80%" />
 
 # Key Takeaways
 > * Resource Group
