@@ -33,7 +33,9 @@ We just focus on creating 3 services **User Directory, Search Directory, Gateway
 > Skip to [Readymade Artefacts](https://github.com/whyaneel/azure-spring-cloud-demo) If you just want to focus on _Azure Spring Cloud_ **Setup and Deploy Apps**. Otherwise, Continue for detailed steps to do practical along.
 
 # Azure Resources Creation (One Time Setup)
-<img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-resources.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-resources.png" width="80%" />
+
+> <img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-resources.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-resources.png" width="80%" />
+
 ```
 SUBSCRIPTION_ID=<YOUR_SUBSCRIPTION_GUID>
 RESOURCE_GROUP_NAME=azsc-from-paloit-group
@@ -55,7 +57,8 @@ az spring-cloud create -g "$RESOURCE_GROUP_NAME" -n "$SPRING_CLOUD_NAME"
 Use Azure Web Portal to map Github repo [azsc-config-server](https://github.com/whyaneel/azsc-config-server) to the config server
 
 For Simplicity, I've generated [config-server-import.yml](https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/config-server-import.yml) file where we'll mention SpringCloudConfigServerGit-Uri, username, and password (**Github PAT**) and import this in Azure Web Portal under _Spring Cloud > Config Server_
-<img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-config-server.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-config-server.png" width="80%" />
+
+> <img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-config-server.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-config-server.png" width="80%" />
 
 * ### Azure Database for PostgreSQL Server
 ```
@@ -118,7 +121,8 @@ az spring-cloud app create -n azsc-search-directory-service
 ```
 az spring-cloud app create -n azsc-gateway --is-public true
 ```
-<img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-app-services.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-app-services.png" width="80%" />
+
+> <img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-app-services.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-app-services.png" width="80%" />
 
 # Develop Spring Boot Application (without Spring Cloud)
 _e.g. for azsc-user-directory-service_
