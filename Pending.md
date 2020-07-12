@@ -1,4 +1,2 @@
-- Demo Architecture Diagram & Explain About User Directory, Search Directory
 - Gradle profile fix
-- Azure Cache for Redis (or Postgres Read Replica)
 - Application Insights
