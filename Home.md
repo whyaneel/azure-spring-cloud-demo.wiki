@@ -5,19 +5,19 @@
 <img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-poster.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-poster.png" width="35%" />
 
 # Summary
-Microservices architecture infrastructure is simplified with Azure Spring Cloud.
+Microservices architecture infrastructure is simplified with fully-managed Azure Spring Cloud. Bundled with Service Registry, Config Server, Scaling, Load Balancing, Distributed Tracing, Blue-Green Deployment etc.
 
 We just focus on creating 3 services **User Directory, Search Directory, Gateway**. 
-### User Directory Service - Kotlin-Based Spring Boot App, Gradle Build
-- Admin API to perform Search, Soft & Perm Delete of Users from Postgres
-### Search Directory Service - Java-Based Spring Boot App, Maven Build
-- Search API to perform Search
-  - Used Feign Client to consume 'api/users'
-  - Ideal use-case to be Azure Postgres Replica, Azure Cache for Redis
-### Gateway Service - Java-Based Spring Boot App, Maven Build
-- Publicly Exposed
-- Routing
-- Static Content
+- #### User Directory Service - _Kotlin-Based Spring Boot App, Gradle Build_
+  - Admin API to perform Search, Soft & Perm Delete of Users from Postgres
+- #### Search Directory Service - _Java-Based Spring Boot App, Maven Build_
+  - Search API to perform Search
+    - Used Feign Client to consume 'api/users'
+    - Ideal use-case to be Azure Postgres Replica, Azure Cache for Redis
+- #### Gateway Service - _Java-Based Spring Boot App, Maven Build_
+  - Publicly Exposed
+  - Routing
+  - Static Content
 
 
 # Key Takeaways
@@ -100,8 +100,10 @@ az postgres db create \
 
 # Disable SSL and Allow Apps to Access Postgres from Azure Web Portal
 Screenshot [WIP]
-
-# (Optional) Create a Azure Postgres Read Replica 
+```
+* ### Azure Database for Postgres Read Replica Server 
+```
+# (Optional) without this step, demo can be finished 
 az postgres server replica create --name $AZ_POSTGRES_REPLICA_SERVER --source-server $AZ_POSTGRES_SERVER --resource-group $RESOURCE_GROUP_NAME
 
 az postgres server replica list --server-name $AZ_POSTGRES_SERVER --resource-group $RESOURCE_GROUP_NAME
