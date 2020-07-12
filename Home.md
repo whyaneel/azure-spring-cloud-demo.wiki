@@ -1,5 +1,24 @@
-# Demo Architecture
-<img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/AzureSpringCloudDemoArchitecture.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/AzureSpringCloudDemoArchitecture.png" width="80%" />
+# Microservice Architecture with Azure Spring Cloud
+
+
+<img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/AzureSpringCloudDemoArchitecture.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/AzureSpringCloudDemoArchitecture.png" width="60%" />
+<img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-poster.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-poster.png" width="35%" />
+
+# Summary
+Microservices architecture infrastructure is simplified with Azure Spring Cloud.
+
+We just focus on creating 3 services **User Directory, Search Directory, Gateway**. 
+### User Directory Service - Kotlin-Based Spring Boot App, Gradle Build
+- Admin API to perform Search, Soft & Perm Delete of Users from Postgres
+### Search Directory Service - Java-Based Spring Boot App, Maven Build
+- Search API to perform Search
+  - Used Feign Client to consume 'api/users'
+  - Ideal use-case to be Azure Postgres Replica, Azure Cache for Redis
+### Gateway Service - Java-Based Spring Boot App, Maven Build
+- Publicly Exposed
+- Routing
+- Static Content
+
 
 # Key Takeaways
 > * Resource Group
@@ -11,8 +30,10 @@
 > * Scaling
 > * Azure Key Vault
 
+> Skip to [Readymade Artefacts](https://github.com/whyaneel/azure-spring-cloud-demo) If you just want to focus on _Azure Spring Cloud_ **Setup and Deploy Apps**. Otherwise, Continue for detailed steps to do practical along.
 
 # Azure Resources Creation (One Time Setup)
+<img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-resources.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-resources.png" width="80%" />
 ```
 SUBSCRIPTION_ID=<YOUR_SUBSCRIPTION_GUID>
 RESOURCE_GROUP_NAME=azsc-from-paloit-group
@@ -34,10 +55,7 @@ az spring-cloud create -g "$RESOURCE_GROUP_NAME" -n "$SPRING_CLOUD_NAME"
 Use Azure Web Portal to map Github repo [azsc-config-server](https://github.com/whyaneel/azsc-config-server) to the config server
 
 For Simplicity, I've generated [config-server-import.yml](https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/config-server-import.yml) file where we'll mention SpringCloudConfigServerGit-Uri, username, and password (**Github PAT**) and import this in Azure Web Portal under _Spring Cloud > Config Server_
-
-# Azure Resource Creation (As Per Microservices)
-* ### Azure Cache for Redis
-
+<img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-config-server.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-config-server.png" width="80%" />
 
 * ### Azure Database for PostgreSQL Server
 ```
@@ -45,6 +63,7 @@ AZ_POSTGRES_SERVER=azsc-postgres-server
 AZ_POSTGRESQL_ADMIN_USER=postgres
 AZ_POSTGRESQL_ADMIN_PASSWORD=Im4mPalo#
 AZ_DATABASE_NAME=azsc-demo
+AZ_POSTGRES_REPLICA_SERVER=azsc-search-directory-replica
 
 # (Optional) http://whatismyip.akamai.com/
 AZ_LOCAL_IP_ADDRESS=183.83.240.53
@@ -75,13 +94,23 @@ az postgres db create \
     --name $AZ_DATABASE_NAME \
     --server-name $AZ_POSTGRES_SERVER \
     | jq
+
+# Disable SSL and Allow Apps to Access Postgres from Azure Web Portal
+Screenshot [WIP]
+
+# (Optional) Create a Azure Postgres Read Replica 
+az postgres server replica create --name $AZ_POSTGRES_REPLICA_SERVER --source-server $AZ_POSTGRES_SERVER --resource-group $RESOURCE_GROUP_NAME
+
+az postgres server replica list --server-name $AZ_POSTGRES_SERVER --resource-group $RESOURCE_GROUP_NAME
 ```
+
+# Azure Resource Creation (As Per Microservices)
+
 * ### Azure App Service - User Directory Service
 ```
 az spring-cloud app create -n azsc-user-directory-service
 ```
 * ### Azure App Service - Search Directory Service
-_[WIP] Search To Happen Against Cache_
 ```
 az spring-cloud app create -n azsc-search-directory-service
 ```
@@ -89,7 +118,7 @@ az spring-cloud app create -n azsc-search-directory-service
 ```
 az spring-cloud app create -n azsc-gateway --is-public true
 ```
-
+<img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-app-services.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-app-services.png" width="80%" />
 
 # Develop Spring Boot Application (without Spring Cloud)
 _e.g. for azsc-user-directory-service_
@@ -158,7 +187,7 @@ az spring-cloud app deploy -n azsc-search-directory-service --jar-path <PATH_TO_
 * ### Test Microservices with Private URLs
 > * You'll be able to find the Test URL from _Azure Spring Cloud > Your App_
 > * https://primary:HASH@azsc-from-paloit.test.azuremicroservices.io/azsc-user-directory-service/default/api/users
-> * https://primary:HASH@azsc-from-paloit.test.azuremicroservices.io/azsc-search-directory-service/default/api/status
+> * https://primary:HASH@azsc-from-paloit.test.azuremicroservices.io/azsc-search-directory-service/default/api/users
 
 
 * ### Watch Logs
@@ -196,10 +225,10 @@ az spring-cloud app deploy -n azsc-gateway --jar-path <PATH_TO_JAR_FOLDER>/azsc-
 * ### Test Microservices with Public (Gateway) URLs
 > * You'll be able to find the Test URL from _Azure Spring Cloud > Your App_
 > * [**Public**] https://azsc-from-paloit-azsc-gateway.azuremicroservices.io/AZSC-USER-DIRECTORY-SERVICE/api/users
-> * [**Public**] https://azsc-from-paloit-azsc-gateway.azuremicroservices.io/AZSC-SEARCH-DIRECTORY-SERVICE/api/status
+> * [**Public**] https://azsc-from-paloit-azsc-gateway.azuremicroservices.io/AZSC-SEARCH-DIRECTORY-SERVICE/api/users
 
 > * [**Custom+Public**] https://azsc-from-paloit-azsc-gateway.azuremicroservices.io/admin/api/users
-> * [**Custom+Public**] https://azsc-from-paloit-azsc-gateway.azuremicroservices.io/search/api/status
+> * [**Custom+Public**] https://azsc-from-paloit-azsc-gateway.azuremicroservices.io/search/api/users
 
 
 
