@@ -13,7 +13,7 @@ We just focus on creating 3 services **User Directory, Search Directory, Gateway
 - #### Search Directory Service - _Java-Based Spring Boot App, Maven Build_
   - Search API to perform Search
     - Used Feign Client to consume 'api/users'
-    - Ideal use-case to be Azure Postgres Replica, Azure Cache for Redis
+    - _Ideal use-case to be Azure Postgres Replica, Azure Cache for Redis_
 - #### Gateway Service - _Java-Based Spring Boot App, Maven Build_
   - Publicly Exposed
   - Routing
@@ -25,16 +25,14 @@ We just focus on creating 3 services **User Directory, Search Directory, Gateway
 > * Azure Spring Cloud
 > * App Services
 > * Azure Database for PostgreSQL Server
-> * Azure Cache for Redis [WIP]
 > * Distributed Tracing
 > * Scaling
-> * Azure Key Vault
 
 > Skip to [Readymade Artefacts](https://github.com/whyaneel/azure-spring-cloud-demo) If you just want to focus on _Azure Spring Cloud_ **Setup and Deploy Apps**. Otherwise, Continue for detailed steps to do practical along.
 
 # Azure Resources Creation (One Time Setup)
 
-> <img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-resources.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-resources.png" width="80%" />
+> <img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-resources.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-resources.png" width="90%" />
 
 ```
 SUBSCRIPTION_ID=<YOUR_SUBSCRIPTION_GUID>
@@ -58,7 +56,9 @@ Use Azure Web Portal to map Github repo [azsc-config-server](https://github.com/
 
 For Simplicity, I've generated [config-server-import.yml](https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/config-server-import.yml) file where we'll mention SpringCloudConfigServerGit-Uri, username, and password (**Github PAT**) and import this in Azure Web Portal under _Spring Cloud > Config Server_
 
-> <img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-config-server.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-config-server.png" width="80%" />
+> <img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-config-server.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-config-server.png" width="90%" />
+
+> For now, we can make **azsc-config-server** repository as a Private repository. Irrespective of it, any sensitive data to be stored in Azure Key Vault.
 
 * ### Azure Database for PostgreSQL Server
 ```
@@ -124,7 +124,7 @@ az spring-cloud app create -n azsc-search-directory-service
 az spring-cloud app create -n azsc-gateway --is-public true
 ```
 
-> <img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-app-services.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-app-services.png" width="80%" />
+> <img src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-app-services.png" data-canonical-src="https://raw.githubusercontent.com/whyaneel/azure-spring-cloud-demo/master/azsc-app-services.png" width="90%" />
 
 # Develop Spring Boot Application (without Spring Cloud)
 _e.g. for azsc-user-directory-service_
@@ -264,10 +264,6 @@ az spring-cloud app scale -n <YOUR_APP> -s $SPRING_CLOUD_NAME -g $RESOURCE_GROUP
 > * **<YOUR_APP>**
 > * azsc-user-directory-service
 > * azsc-user-search-service
-
-# Azure Key Vault [WIP]
-
-For now, we can make **azsc-config-server** repository as Private repository
 
 
 # Cleanup Resources
